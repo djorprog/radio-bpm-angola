@@ -5,10 +5,12 @@ import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
 import android.graphics.Color
-import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.widget.*
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -23,372 +25,298 @@ import android.content.ComponentName
 class MainActivity : AppCompatActivity() {
 
     private var controller: MediaController? = null
-    private var controllerFuture:
-        com.google.common.util.concurrent.ListenableFuture<MediaController>? = null
+    private var controllerFuture: com.google.common.util.concurrent.ListenableFuture<MediaController>? = null
 
     private lateinit var status: TextView
     private lateinit var playButton: Button
     private lateinit var content: LinearLayout
     private lateinit var drawer: LinearLayout
 
-    private val azul = Color.rgb(11, 23, 48)
-    private val laranja = Color.rgb(255, 174, 0)
-    private val branco = Color.WHITE
-
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    private val blue = Color.rgb(11, 23, 48)
+    private val orange = Color.rgb(255, 174, 0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = azul
-        window.navigationBarColor = azul
+        window.statusBarColor = blue
+        window.navigationBarColor = blue
 
         val frame = FrameLayout(this)
 
         val main = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(azul)
+            setBackgroundColor(blue)
         }
 
-        // CABEÇALHO
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            setBackgroundColor(azul)
+            setPadding(16, 12, 16, 12)
         }
 
         val menuButton = Button(this).apply {
             text = "☰"
-            textSize = 26f
-            setTextColor(laranja)
+            textSize = 25f
+            setTextColor(Color.WHITE)
             setBackgroundColor(Color.TRANSPARENT)
-            setOnClickListener {
-                drawer.visibility =
-                    if (drawer.visibility == View.VISIBLE) View.GONE
-                    else View.VISIBLE
-            }
+            setOnClickListener { drawer.visibility = View.VISIBLE }
         }
 
         val headerTitle = TextView(this).apply {
             text = "RÁDIO BPM ANGOLA"
             textSize = 19f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(branco)
+            setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
         }
 
         header.addView(menuButton)
-        header.addView(headerTitle,
-            LinearLayout.LayoutParams(0, dp(50), 1f))
-
+        header.addView(headerTitle, LinearLayout.LayoutParams(0, -2, 1f))
         main.addView(header)
 
-        // CONTEÚDO DAS PÁGINAS
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(20), dp(15), dp(20), dp(15))
+            setPadding(24, 20, 24, 20)
         }
 
-        val scroll = ScrollView(this)
-        scroll.addView(content)
+        main.addView(content, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
 
-        main.addView(scroll,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-            ))
-
-        // MENU INFERIOR
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.rgb(17, 36, 68))
-            setPadding(dp(3), dp(8), dp(3), dp(8))
+            setPadding(4, 8, 4, 8)
+            setBackgroundColor(Color.rgb(18, 35, 65))
         }
 
-        fun bottomItem(label: String, page: String) {
-            val button = Button(this).apply {
-                text = label
-                textSize = 11f
-                setTextColor(branco)
-                setBackgroundColor(Color.TRANSPARENT)
-                setOnClickListener { showPage(page) }
-            }
-            bottom.addView(button,
-                LinearLayout.LayoutParams(0, dp(55), 1f))
-        }
-
-        bottomItem("⌂\nInício", "inicio")
-        bottomItem("▤\nProgramação", "programacao")
-        bottomItem("☎\nWhatsApp", "whatsapp")
-        bottomItem("☰\nMais", "mais")
+        addBottomButton(bottom, "Início") { showPage("inicio") }
+        addBottomButton(bottom, "Programação") { showPage("programacao") }
+        addBottomButton(bottom, "Notícias") { showPage("noticias") }
+        addBottomButton(bottom, "Mais") { showPage("mais") }
 
         main.addView(bottom)
-
         frame.addView(main)
 
-        // MENU LATERAL
         drawer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(15), dp(25), dp(15), dp(15))
-            setBackgroundColor(Color.rgb(17, 36, 68))
+            setPadding(20, 35, 20, 20)
+            setBackgroundColor(Color.rgb(18, 35, 65))
             visibility = View.GONE
         }
 
         val drawerParams = FrameLayout.LayoutParams(
-            dp(280),
+            280,
             FrameLayout.LayoutParams.MATCH_PARENT,
             Gravity.START
         )
-        frame.addView(drawer, drawerParams)
 
         val drawerTitle = TextView(this).apply {
             text = "RÁDIO BPM ANGOLA"
-            textSize = 20f
+            textSize = 21f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(laranja)
-            setPadding(0, dp(10), 0, dp(25))
+            setTextColor(orange)
+            setPadding(0, 10, 0, 30)
         }
         drawer.addView(drawerTitle)
 
-        fun drawerItem(label: String, page: String) {
-            val button = Button(this).apply {
-                text = label
-                textSize = 15f
-                gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                setTextColor(branco)
-                setBackgroundColor(Color.TRANSPARENT)
-                setOnClickListener {
-                    drawer.visibility = View.GONE
-                    showPage(page)
-                }
-            }
-            drawer.addView(button,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(55)
-                ))
-        }
-
-        drawerItem("⌂  Início", "inicio")
-        drawerItem("▤  Programação", "programacao")
-        drawerItem("☎  WhatsApp", "whatsapp")
-        drawerItem("↗  Partilhar aplicação", "partilhar")
-        drawerItem("ℹ  Sobre nós", "sobre")
-        drawerItem("▣  Notícias", "noticias")
+        addDrawerButton("Início") { showPage("inicio"); drawer.visibility = View.GONE }
+        addDrawerButton("Programação") { showPage("programacao"); drawer.visibility = View.GONE }
+        addDrawerButton("WhatsApp") { openWhatsApp(); drawer.visibility = View.GONE }
+        addDrawerButton("Partilhar") { shareApp(); drawer.visibility = View.GONE }
+        addDrawerButton("Sobre nós") { showPage("sobre"); drawer.visibility = View.GONE }
+        addDrawerButton("Notícias") { showPage("noticias"); drawer.visibility = View.GONE }
 
         val close = Button(this).apply {
             text = "FECHAR MENU"
-            setTextColor(laranja)
-            setBackgroundColor(Color.TRANSPARENT)
             setOnClickListener { drawer.visibility = View.GONE }
         }
         drawer.addView(close)
 
+        frame.addView(drawer, drawerParams)
         setContentView(frame)
 
         showPage("inicio")
 
-        // LIGAÇÃO AO SERVIÇO DE RÁDIO EXISTENTE
         val token = SessionToken(
             this,
             ComponentName(this, RadioPlaybackService::class.java)
         )
 
-        controllerFuture =
-            MediaController.Builder(this, token).buildAsync()
+        controllerFuture = MediaController.Builder(this, token).buildAsync()
 
         controllerFuture?.addListener({
-            try {
-                controller = controllerFuture?.get()
-                controller?.addListener(object : Player.Listener {
-                    override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        if (::status.isInitialized) {
-                            status.text = if (isPlaying)
-                                "A ouvir Rádio BPM Angola em direto"
-                            else
-                                "Transmissão pausada"
-                        }
-
-                        if (::playButton.isInitialized) {
-                            playButton.text =
-                                if (isPlaying) "PAUSAR TRANSMISSÃO"
-                                else "OUVIR AGORA"
-                        }
+            controller = controllerFuture?.get()
+            controller?.addListener(object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    status.text = if (isPlaying) {
+                        "A ouvir Rádio BPM Angola em directo"
+                    } else {
+                        "Transmissão pausada"
                     }
-                })
-            } catch (e: Exception) {
-                Toast.makeText(
-                    this, "Erro ao ligar à rádio", Toast.LENGTH_LONG
-                ).show()
-            }
+
+                    playButton.text = if (isPlaying) "PAUSAR" else "OUVIR AGORA"
+                }
+            })
         }, MoreExecutors.directExecutor())
+    }
+
+    private fun addBottomButton(
+        layout: LinearLayout,
+        label: String,
+        action: () -> Unit
+    ) {
+        val button = Button(this).apply {
+            text = label
+            textSize = 11f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.TRANSPARENT)
+            setOnClickListener { action() }
+        }
+
+        layout.addView(button, LinearLayout.LayoutParams(0, 55, 1f))
+    }
+
+    private fun addDrawerButton(label: String, action: () -> Unit) {
+        val button = Button(this).apply {
+            text = label
+            textSize = 16f
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.TRANSPARENT)
+            setOnClickListener { action() }
+        }
+        drawer.addView(button)
     }
 
     private fun showPage(page: String) {
         content.removeAllViews()
 
-        fun heading(text: String) {
-            val view = TextView(this).apply {
-                this.text = text
-                textSize = 24f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(laranja)
-                gravity = Gravity.CENTER
-                setPadding(0, dp(15), 0, dp(15))
-            }
-            content.addView(view)
-        }
-
-        fun paragraph(text: String) {
-            val view = TextView(this).apply {
-                this.text = text
-                textSize = 16f
-                setTextColor(branco)
-                gravity = Gravity.CENTER
-                setPadding(dp(8), dp(10), dp(8), dp(10))
-            }
-            content.addView(view)
-        }
-
-        fun actionButton(text: String, action: () -> Unit) {
-            val button = Button(this).apply {
-                this.text = text
-                textSize = 15f
-                setTextColor(azul)
-                setBackgroundColor(laranja)
-                setOnClickListener { action() }
-            }
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(55)
-            )
-            params.setMargins(0, dp(8), 0, dp(8))
-            content.addView(button, params)
-        }
-
         when (page) {
-
             "inicio" -> {
                 val logo = ImageView(this).apply {
                     setImageResource(R.drawable.logo_radio)
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    contentDescription = "Logótipo Rádio BPM Angola"
                 }
-                content.addView(logo,
-                    LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, dp(190)
-                    ))
 
-                heading("RÁDIO BPM ANGOLA")
-                paragraph("A sintonia que actualiza com verdade.")
+                content.addView(logo, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+                ))
+
+                addText("RÁDIO BPM ANGOLA", 25f, Color.WHITE, true)
+                addText("A sintonia que actualiza com verdade.", 15f, orange)
 
                 status = TextView(this).apply {
-                    text = if (controller?.isPlaying == true)
-                        "A ouvir Rádio BPM Angola em direto"
-                    else
-                        "Pronto para ouvir em direto"
-                    textSize = 15f
-                    setTextColor(branco)
+                    text = "Pronto para ouvir em directo"
+                    textSize = 16f
+                    setTextColor(Color.WHITE)
                     gravity = Gravity.CENTER
-                    setPadding(0, dp(15), 0, dp(15))
+                    setPadding(0, 25, 0, 15)
                 }
                 content.addView(status)
 
                 playButton = Button(this).apply {
-                    text = if (controller?.isPlaying == true)
-                        "PAUSAR TRANSMISSÃO" else "OUVIR AGORA"
-                    textSize = 17f
-                    setTextColor(azul)
-                    setBackgroundColor(laranja)
+                    text = if (controller?.isPlaying == true) "PAUSAR" else "OUVIR AGORA"
                     setOnClickListener {
                         controller?.let {
                             if (it.isPlaying) it.pause() else it.play()
-                        } ?: Toast.makeText(
-                            this@MainActivity,
-                            "A ligar à rádio. Aguarde.",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        }
                     }
                 }
+                content.addView(playButton)
 
-                content.addView(playButton,
-                    LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, dp(58)
-                    ))
+                val whatsapp = Button(this).apply {
+                    text = "WHATSAPP: +244 926 609 254"
+                    setOnClickListener { openWhatsApp() }
+                }
+                content.addView(whatsapp)
 
-                paragraph("Estamos consigo, onde estiver!")
+                val phone = Button(this).apply {
+                    text = "LIGAR: +244 972 352 328"
+                    setOnClickListener {
+                        startActivity(Intent(Intent.ACTION_DIAL,
+                            Uri.parse("tel:972352328")))
+                    }
+                }
+                content.addView(phone)
             }
 
             "programacao" -> {
-                heading("PROGRAMAÇÃO")
-                paragraph("Acompanhe os programas da Rádio BPM ANGOLA.")
-                paragraph("Os horários e nomes dos programas serão apresentados aqui.")
-                paragraph("Em breve: programação completa.")
-            }
-
-            "whatsapp" -> {
-                heading("FALE CONNOSCO")
-                paragraph("Entre em contacto com a Rádio BPM ANGOLA.")
-                actionButton("ABRIR WHATSAPP") {
-                    startActivity(Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://wa.me/244926609254")
-                    ))
-                }
-                actionButton("LIGAR: 972 352 328") {
-                    startActivity(Intent(
-                        Intent.ACTION_DIAL,
-                        Uri.parse("tel:+244972352328")
-                    ))
-                }
-            }
-
-            "partilhar" -> {
-                heading("PARTILHE A RÁDIO")
-                paragraph("Ajude mais pessoas a conhecer a Rádio BPM ANGOLA.")
-                actionButton("PARTILHAR APLICAÇÃO") {
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(
-                            Intent.EXTRA_TEXT,
-                            "Ouve a Rádio BPM ANGOLA! A sintonia que actualiza com verdade."
-                        )
-                    }
-                    startActivity(Intent.createChooser(intent, "Partilhar rádio"))
-                }
-            }
-
-            "sobre" -> {
-                heading("SOBRE NÓS")
-                paragraph("RÁDIO BPM ANGOLA")
-                paragraph("A sintonia que actualiza com verdade.")
-                paragraph("WhatsApp: +244 926 609 254")
-                paragraph("Contacto: +244 972 352 328")
+                addText("PROGRAMAÇÃO", 25f, orange, true)
+                addText("Acompanhe os programas da Rádio BPM ANGOLA.", 17f, Color.WHITE)
+                addText("Em breve: horários e programas da nossa rádio.", 15f, Color.WHITE)
             }
 
             "noticias" -> {
-                heading("NOTÍCIAS")
-                paragraph("Fique ligado à Rádio BPM ANGOLA.")
-                paragraph("As notícias e actualizações serão apresentadas nesta secção.")
-                paragraph("Conteúdos em breve.")
+                addText("NOTÍCIAS", 25f, orange, true)
+                addText("Fique ligado às novidades.", 17f, Color.WHITE)
+                addText("Em breve, as últimas notícias estarão disponíveis aqui.", 15f, Color.WHITE)
+            }
+
+            "sobre" -> {
+                addText("SOBRE NÓS", 25f, orange, true)
+                addText("RÁDIO BPM ANGOLA", 21f, Color.WHITE, true)
+                addText("A sintonia que actualiza com verdade.", 16f, Color.WHITE)
+                addText("WhatsApp: +244 926 609 254", 15f, Color.WHITE)
+                addText("Telefone: +244 972 352 328", 15f, Color.WHITE)
             }
 
             "mais" -> {
-                heading("MAIS OPÇÕES")
-                actionButton("Programação") { showPage("programacao") }
-                actionButton("WhatsApp") { showPage("whatsapp") }
-                actionButton("Partilhar") { showPage("partilhar") }
-                actionButton("Sobre nós") { showPage("sobre") }
-                actionButton("Notícias") { showPage("noticias") }
+                addText("MAIS OPÇÕES", 25f, orange, true)
+                addPageButton("WhatsApp") { openWhatsApp() }
+                addPageButton("Partilhar aplicação") { shareApp() }
+                addPageButton("Sobre nós") { showPage("sobre") }
             }
         }
     }
 
-    override fun onDestroy() {
-        controllerFuture?.let {
-            MediaController.releaseFuture(it)
+    private fun addText(
+        value: String,
+        size: Float,
+        color: Int,
+        bold: Boolean = false
+    ) {
+        val text = TextView(this).apply {
+            this.text = value
+            textSize = size
+            setTextColor(color)
+            gravity = Gravity.CENTER
+            setPadding(5, 10, 5, 10)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
         }
+        content.addView(text)
+    }
+
+    private fun addPageButton(label: String, action: () -> Unit) {
+        val button = Button(this).apply {
+            text = label
+            setOnClickListener { action() }
+        }
+        content.addView(button)
+    }
+
+    private fun openWhatsApp() {
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://wa.me/244926609254")
+        )
+        startActivity(intent)
+    }
+
+    private fun shareApp() {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                Intent.EXTRA_TEXT,
+                "Ouve a Rádio BPM ANGOLA: https://djorprog.github.io/radio-bpm-angola/"
+            )
+        }
+        startActivity(Intent.createChooser(intent, "Partilhar Rádio BPM ANGOLA"))
+    }
+
+    override fun onDestroy() {
+        controllerFuture?.let { MediaController.releaseFuture(it) }
         controller = null
         super.onDestroy()
     }
@@ -403,9 +331,7 @@ class RadioPlaybackService : MediaSessionService() {
         super.onCreate()
 
         player = ExoPlayer.Builder(this).build().apply {
-            setMediaItem(
-                MediaItem.fromUri("https://stream.zeno.fm/l4feq7zw5d2uv")
-            )
+            setMediaItem(MediaItem.fromUri("https://stream.zeno.fm/l4feq7zw5d2uv"))
             prepare()
         }
 
