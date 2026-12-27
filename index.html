@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1730"><meta name="description" content="Ouça a RÁDIO BPM ANGOLA em direto.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>RÁDIO BPM ANGOLA</title>
+<style>
+:root{--navy:#0b1730;--navy2:#142746;--gold:#d8b75c;--cream:#f8f4e8;--muted:#b8c2d3}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#20385d 0,var(--navy) 58%);color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center}.app{width:100%;max-width:480px;min-height:100vh;padding:22px 20px 30px;display:flex;flex-direction:column;gap:22px}.brand{border:1px solid #b99a4c55;background:#071020;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px #0006}.brand img{display:block;width:100%;height:auto}.station{text-align:center}.station .eyebrow{color:var(--gold);letter-spacing:.22em;font-size:.72rem;font-weight:800}.station h1{margin:5px 0 0;font-size:2rem;line-height:1.1}.station p{margin:8px 0 0;color:var(--muted)}.player{background:linear-gradient(145deg,#1a3152,#101e37);border:1px solid #d8b75c55;border-radius:26px;padding:24px 20px;text-align:center;box-shadow:0 18px 40px #0005}.live{display:inline-flex;align-items:center;gap:8px;color:#a9e5bb;font-size:.75rem;font-weight:800;letter-spacing:.12em}.dot{width:8px;height:8px;border-radius:50%;background:#49d17d;box-shadow:0 0 12px #49d17d}.play{margin:20px auto 12px;width:86px;height:86px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(145deg,#f1d889,#b58a32);color:#101a2b;font-size:2rem;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px #0005}.play:disabled{opacity:.65}.status{color:var(--muted);font-size:.9rem;min-height:1.4em}.hint{color:#9eabc0;font-size:.76rem;margin:14px 0 0}.links{display:grid;grid-template-columns:1fr 1fr;gap:12px}.link{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 10px;border:1px solid #d8b75c66;border-radius:15px;color:var(--cream);text-decoration:none;background:#142746;font-weight:650;font-size:.9rem}.link.whatsapp{background:#153a34;border-color:#3d9b75}.foot{text-align:center;color:#9eabc0;font-size:.78rem;margin-top:auto}.foot strong{color:var(--gold)}
+</style></head>
+<body><main class="app">
+<div class="brand"><img src="logo-radio.jpg..jpg" alt="Logótipo da RÁDIO BPM ANGOLA"></div>
+<header class="station"><div class="eyebrow">UMA COMPANHIA DE TODOS OS MOMENTOS</div><h1>RÁDIO BPM ANGOLA</h1><p>· a rádio que actualiza com verdade</p></header>
+<section class="player" aria-label="Leitor de rádio"><div class="live"><span class="dot"></span> TRANSMISSÃO ONLINE</div><button class="play" id="play" aria-label="Ouvir rádio">▶</button><div class="status" id="status" role="status">Toque para ouvir em direto</div><p class="hint">A reprodução precisa de ligação à internet.</p><audio id="audio" preload="none" playsinline></audio></section>
+<section class="links"><a class="link whatsapp" href="https://wa.me/244976850125" target="_blank" rel="noopener">☏ WhatsApp</a><a class="link" href="https://zeno.fm/radio/radio-lumbamba-89-1fm/" target="_blank" rel="noopener">↗ Página da rádio</a></section>
+<footer class="foot">RÁDIO BPM ANGOLA <strong></strong><br>Feita para estar mais perto de si.</footer>
+</main>
+<script>
+const stream='https://stream.zeno.fm/l4feq7zw5d2uv';const audio=document.getElementById('audio'),play=document.getElementById('play'),status=document.getElementById('status');let playing=false;
+play.addEventListener('click',async()=>{if(!playing){status.textContent='A ligar à transmissão…';play.disabled=true;audio.src=stream;try{await audio.play();playing=true;play.textContent='Ⅱ';play.setAttribute('aria-label','Pausar rádio');status.textContent='A ouvir RÁDIO BPM ANGOLA em direto';}catch(e){status.textContent='Não foi possível iniciar. Verifique a internet e tente novamente.';audio.removeAttribute('src');audio.load();}finally{play.disabled=false;}}else{audio.pause();playing=false;play.textContent='▶';play.setAttribute('aria-label','Ouvir rádio');status.textContent='Transmissão pausada';}});
+audio.addEventListener('error',()=>{playing=false;play.textContent='▶';status.textContent='Falha na ligação. Tente novamente.'});audio.addEventListener('playing',()=>{playing=true;status.textContent='A ouvir RÁDIO BPM ANGOLA em direto'});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

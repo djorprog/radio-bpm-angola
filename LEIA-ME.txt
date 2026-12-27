@@ -1,0 +1,13 @@
+RÁDIO LUMBAMBA 89.1 FM — protótipo inicial
+
+Conteúdo:
+- index.html: interface e leitor de rádio
+- logo-radio.jpg: recorte da identidade visual enviada
+- manifest.webmanifest e sw.js: suporte básico para instalação como aplicação web (PWA)
+
+Transmissão configurada: https://stream.zeno.fm/l4feq7zw5d2uv
+WhatsApp configurado: +244 976 850 125
+Página da rádio: https://zeno.fm/radio/radio-lumbamba-89-1fm/
+
+Para testar: abra index.html num navegador com internet. O botão central inicia/pausa o áudio.
+Nota: este pacote é um protótipo web instalável, não é ainda um APK Android. A reprodução em segundo plano e a publicação na Play Store exigem a etapa Android nativa e testes adicionais.
